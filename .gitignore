@@ -1,0 +1,16 @@
+﻿# Python
+venv/
+__pycache__/
+*.pyc
+.env
+
+# Java / Spring Boot
+target/
+*.class
+*.log
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
