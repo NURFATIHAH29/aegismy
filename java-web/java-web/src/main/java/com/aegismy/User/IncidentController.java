@@ -6,11 +6,16 @@ import com.aegismy.repository.EvidenceItemRepository;
 import com.aegismy.repository.IncidentRecordRepository;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -27,6 +32,9 @@ public class IncidentController {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Value("${aegismy.upload.dir:uploads/evidence}")
+    private String uploadDir;
 
     private User getLoggedInUser(HttpSession session) {
         Object userObj = session.getAttribute("user");
@@ -193,7 +201,7 @@ public class IncidentController {
         return "redirect:/incidents/" + id;
     }
 
-    // 7. Padam rekod
+    // 7. Padam rekod beserta semua bukti digital berkaitan
     @PostMapping("/{id}/delete")
     public String deleteIncident(@PathVariable Long id,
                                  @RequestParam(defaultValue = "false") boolean confirmed,
@@ -214,7 +222,27 @@ public class IncidentController {
             return "redirect:/incidents";
         }
 
-        incidentRecordRepository.delete(opt.get());
+        IncidentRecord incident = opt.get();
+
+        // Padam fail fizikal & rekod bukti dalam DB dahulu
+        List<EvidenceItem> evidenceItems =
+                evidenceItemRepository.findByIncidentIdOrderByEvidenceDateAsc(incident.getId());
+        for (EvidenceItem item : evidenceItems) {
+            if (item.getStoredFilename() != null) {
+                try {
+                    Path filePath = Paths.get(uploadDir).toAbsolutePath().normalize()
+                            .resolve(item.getStoredFilename()).normalize();
+                    Files.deleteIfExists(filePath);
+                } catch (IOException ignored) {
+                }
+            }
+        }
+        if (!evidenceItems.isEmpty()) {
+            evidenceItemRepository.deleteAll(evidenceItems);
+        }
+
+        // Baru padam rekod insiden
+        incidentRecordRepository.delete(incident);
         redirectAttributes.addFlashAttribute("successMessage", "Rekod insiden berjaya dipadam.");
         return "redirect:/incidents";
     }

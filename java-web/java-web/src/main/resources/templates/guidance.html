@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{guidance.title}">Panduan Laporan — AegisMY</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans flex flex-col">
+
+    <header th:replace="~{fragments/layout :: navbar('guidance')}"></header>
+
+    <main class="max-w-4xl mx-auto px-4 py-10 flex-1 w-full space-y-6">
+        <!-- Header -->
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-white" th:text="#{guidance.heading}">
+                    Panduan Privasi &amp; Laporan Rasmi
+                </h1>
+                <p class="text-sm text-slate-400 mt-1" th:text="#{guidance.subtitle}">
+                    Langkah perlindungan privasi, penyimpanan bukti, dan saluran rasmi selepas insiden digital.
+                </p>
+            </div>
+            <a href="/incidents"
+               class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition"
+               th:utext="#{guidance.back}">
+                &larr; Rekod Insiden
+            </a>
+        </div>
+
+        <!-- Required Notices (FR-GUI-01) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-xl bg-amber-500/10 border border-amber-500/30 p-4 text-xs text-amber-200 leading-relaxed space-y-1">
+                <p class="font-bold text-amber-100" th:text="#{guidance.notice.nosubmit.title}">Notis Penting</p>
+                <p th:text="#{guidance.notice.nosubmit.body}">
+                    AegisMY tidak menghantar laporan bagi pihak anda. Sila hubungi pihak berkuasa yang berkaitan secara terus.
+                </p>
+            </div>
+            <div class="rounded-xl bg-rose-500/10 border border-rose-500/30 p-4 text-xs text-rose-200 leading-relaxed space-y-1">
+                <p class="font-bold text-rose-100" th:text="#{guidance.notice.under18.title}">Pengguna Bawah 18 Tahun</p>
+                <p th:text="#{guidance.notice.under18.body}">
+                    Jika anda berumur bawah 18 tahun, sila dapatkan bantuan daripada orang dewasa yang dipercayai (ibu bapa, penjaga, atau guru kaunseling) sebelum menghubungi pihak berkuasa.
+                </p>
+            </div>
+        </div>
+
+        <!-- Incident Type Selector -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <p class="text-xs font-semibold text-slate-300 uppercase tracking-wider" th:text="#{guidance.selector.label}">
+                Pilih Jenis Insiden
+            </p>
+            <div class="flex flex-wrap gap-2">
+                <a th:each="t : ${supportedTypes}"
+                   th:href="@{/guidance(type=${t.key})}"
+                   th:text="#{${t.labelKey}}"
+                   th:classappend="${selectedKey == t.key} ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-slate-950/60 text-slate-300 border-slate-700 hover:bg-slate-800'"
+                   class="px-3.5 py-2 rounded-xl text-xs font-semibold border transition">
+                    Umum
+                </a>
+            </div>
+            <p th:if="${isFallback}" class="text-xs text-slate-400 italic" th:text="#{guidance.fallback.note}">
+                Tiada panduan khusus untuk jenis yang dipilih. Panduan umum dipaparkan di bawah.
+            </p>
+        </div>
+
+        <!-- Active Guidance Content -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
+            <div class="border-b border-slate-800 pb-4">
+                <h2 class="text-xl font-bold text-white" th:text="#{${'guidance.' + selectedKey + '.title'}}">
+                    Panduan Umum Insiden Digital
+                </h2>
+                <p class="text-sm text-slate-400 mt-1" th:text="#{${'guidance.' + selectedKey + '.summary'}}">
+                    Langkah segera yang disyorkan untuk melindungi diri dan menyimpan bukti.
+                </p>
+            </div>
+
+            <!-- Privacy & Safety Steps -->
+            <div class="space-y-3">
+                <h3 class="text-sm font-bold text-indigo-300" th:text="#{guidance.section.privacy}">
+                    1. Perlindungan Privasi &amp; Keselamatan
+                </h3>
+                <ul class="space-y-2 text-sm text-slate-300 list-disc list-inside leading-relaxed">
+                    <li th:text="#{${'guidance.' + selectedKey + '.privacy.1'}}">Step 1</li>
+                    <li th:text="#{${'guidance.' + selectedKey + '.privacy.2'}}">Step 2</li>
+                    <li th:text="#{${'guidance.' + selectedKey + '.privacy.3'}}">Step 3</li>
+                </ul>
+            </div>
+
+            <!-- Evidence Preservation Steps -->
+            <div class="space-y-3">
+                <h3 class="text-sm font-bold text-emerald-300" th:text="#{guidance.section.evidence}">
+                    2. Cara Menyimpan Bukti Digital
+                </h3>
+                <ul class="space-y-2 text-sm text-slate-300 list-disc list-inside leading-relaxed">
+                    <li th:text="#{${'guidance.' + selectedKey + '.evidence.1'}}">Evidence 1</li>
+                    <li th:text="#{${'guidance.' + selectedKey + '.evidence.2'}}">Evidence 2</li>
+                    <li th:text="#{${'guidance.' + selectedKey + '.evidence.3'}}">Evidence 3</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Official Reporting Channels (FR-GUI-01) -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4">
+            <h2 class="text-lg font-bold text-white" th:text="#{guidance.channels.heading}">
+                Saluran Laporan Rasmi di Malaysia
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                <div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800 space-y-1">
+                    <p class="font-bold text-white">PDRM (Polis Diraja Malaysia)</p>
+                    <p class="text-xs text-slate-400" th:text="#{guidance.channel.pdrm.desc}">
+                        Buat laporan polis rasmi di balai polis berhampiran dengan membawa ringkasan insiden anda.
+                    </p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800 space-y-1">
+                    <p class="font-bold text-white">Cyber999 (CyberSecurity Malaysia / MyCERT)</p>
+                    <p class="text-xs text-slate-400" th:text="#{guidance.channel.cyber999.desc}">
+                        Saluran rasmi untuk melaporkan insiden keselamatan siber seperti pancingan data, perisian hasad, dan penggodaman.
+                    </p>
+                    <a href="https://www.cyber999.my/" target="_blank" rel="noopener"
+                       class="inline-block text-xs font-semibold text-indigo-400 hover:text-indigo-300 pt-1">
+                        cyber999.my &rarr;
+                    </a>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800 space-y-1">
+                    <p class="font-bold text-white">NSRC 997</p>
+                    <p class="text-xs text-slate-400" th:text="#{guidance.channel.nsrc.desc}">
+                        Pusat Respons Scam Kebangsaan — hubungi 997 dengan segera jika wang telah dipindahkan kepada penipu.
+                    </p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800 space-y-1">
+                    <p class="font-bold text-white">MCMC (SKMM)</p>
+                    <p class="text-xs text-slate-400" th:text="#{guidance.channel.mcmc.desc}">
+                        Laporkan kandungan dalam talian yang menyalahi undang-undang, ugutan, atau penyalahgunaan platform media sosial.
+                    </p>
+                    <a href="https://aduan.mcmc.gov.my/" target="_blank" rel="noopener"
+                       class="inline-block text-xs font-semibold text-indigo-400 hover:text-indigo-300 pt-1">
+                        aduan.mcmc.gov.my &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

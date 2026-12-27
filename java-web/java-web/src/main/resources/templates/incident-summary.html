@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{summary.title}">Ringkasan Insiden — AegisMY</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans flex flex-col">
+
+    <header th:replace="~{fragments/layout :: navbar('incidents')}"></header>
+
+    <main class="max-w-4xl mx-auto px-4 py-10 flex-1 w-full space-y-6">
+        <!-- Baris Atas -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <a th:href="@{/incidents/{id}(id=${incident.id})}"
+               class="text-xs font-semibold text-slate-400 hover:text-white transition"
+               th:utext="#{summary.back}">&larr; Kembali ke Butiran Insiden</a>
+            <a th:href="@{/incidents/{id}/summary/pdf(id=${incident.id})}"
+               class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition shadow-lg shadow-indigo-600/20"
+               th:text="#{summary.btn.pdf}">
+                Muat Turun PDF
+            </a>
+        </div>
+
+        <!-- Notis Penafian & Privasi (FR-SUM-02, NFR-PRIV-03) -->
+        <div class="rounded-xl bg-amber-500/10 border border-amber-500/30 p-4 text-xs text-amber-200 leading-relaxed"
+             th:text="#{summary.disclaimer}">
+            Notis: Ringkasan ini adalah untuk rujukan peribadi dan persediaan membuat laporan sahaja. Ia bukan laporan polis rasmi dan AegisMY tidak menghantar laporan bagi pihak pengguna. Maklumat peribadi seperti no. MyKad dan alamat rumah tidak disimpan — sila berikan terus kepada pegawai polis di kaunter balai.
+        </div>
+
+        <!-- Kad Ringkasan -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
+            <div class="border-b border-slate-800 pb-4 flex flex-wrap justify-between gap-3">
+                <div>
+                    <h1 class="text-2xl font-extrabold text-white">
+                        <span th:text="#{summary.heading}">Ringkasan Insiden #</span><span th:text="${incident.id}">1</span>
+                    </h1>
+                    <p class="text-xs text-slate-400 mt-1" th:text="${incident.incidentType}">Jenis Insiden</p>
+                </div>
+                <div class="text-right text-xs text-slate-400">
+                    <span th:text="#{incident.detail.date}">Tarikh Insiden</span>
+                    <p class="text-sm font-semibold text-white mt-0.5" th:text="${incident.incidentDate}"></p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+                <div class="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800">
+                    <span class="text-xs text-slate-400 block" th:text="#{incident.detail.platform}">Platform Digunakan</span>
+                    <span class="text-slate-200 font-medium" th:text="${incident.platformUsed != null && !incident.platformUsed.isEmpty()} ? ${incident.platformUsed} : '-'">-</span>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800">
+                    <span class="text-xs text-slate-400 block" th:text="#{incident.detail.otherParty}">Akaun / Telefon Pihak Lain</span>
+                    <span class="text-slate-200 font-medium break-all" th:text="${incident.otherPartyIdentifier != null && !incident.otherPartyIdentifier.isEmpty()} ? ${incident.otherPartyIdentifier} : '-'">-</span>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800">
+                    <span class="text-xs text-slate-400 block" th:text="#{incident.detail.amount}">Jumlah Terlibat</span>
+                    <span class="text-rose-300 font-semibold"
+                          th:text="${incident.amountInvolved != null} ? ('RM ' + ${#numbers.formatDecimal(incident.amountInvolved, 1, 'COMMA', 2, 'POINT')}) : '-'">-</span>
+                </div>
+            </div>
+
+            <!-- Draf Kenyataan Formal PDRM -->
+            <div class="space-y-2">
+                <h2 class="text-sm font-bold text-indigo-300" th:text="#{summary.formal.heading}">Draf Kenyataan Formal (Rujukan Laporan PDRM)</h2>
+                <p class="text-xs sm:text-sm text-slate-200 leading-relaxed bg-indigo-950/30 border border-indigo-500/30 rounded-xl p-4"
+                   th:text="${formalStatement}"></p>
+            </div>
+
+            <!-- Kronologi Asal -->
+            <div class="space-y-2">
+                <h2 class="text-sm font-bold text-white" th:text="#{incident.detail.description}">Penerangan / Kronologi</h2>
+                <p class="text-sm text-slate-300 whitespace-pre-line bg-slate-950/60 border border-slate-800 rounded-xl p-4"
+                   th:text="${incident.description}"></p>
+            </div>
+
+            <!-- Senarai Bukti -->
+            <div class="space-y-3">
+                <h2 class="text-sm font-bold text-white" th:text="#{summary.evidence.heading}">Senarai Bukti Digital (mengikut tarikh)</h2>
+                <div th:if="${#lists.isEmpty(evidenceItems)}" class="text-xs text-slate-500" th:text="#{evidence.empty}">
+                    Belum ada item bukti ditambah untuk rekod insiden ini.
+                </div>
+                <ul th:unless="${#lists.isEmpty(evidenceItems)}" class="space-y-2 text-sm">
+                    <li th:each="ev : ${evidenceItems}" class="p-3 rounded-xl bg-slate-950/60 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-slate-200">
+                            <span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-indigo-300 mr-2" th:text="${ev.evidenceDate}"></span>
+                            <span th:text="${ev.description}"></span>
+                        </span>
+                        <span class="text-[11px] text-slate-400"
+                              th:text="${ev.itemType == 'LINK' ? #messages.msg('evidence.link.label') : (ev.itemType == 'NOTE' ? #messages.msg('evidence.note.label') : (ev.contentType != null && ev.contentType.startsWith('image/') ? #messages.msg('summary.ev.image') : (ev.contentType == 'application/pdf' ? #messages.msg('summary.ev.pdf') : (ev.contentType != null && ev.contentType.startsWith('video/') ? #messages.msg('summary.ev.video') : #messages.msg('summary.ev.file')))))}">
+                        </span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Saluran Laporan Rasmi (FR-SUM-02) -->
+            <div class="border-t border-slate-800 pt-5 space-y-2">
+                <h2 class="text-sm font-bold text-white" th:text="#{summary.channels.heading}">Saluran Laporan Rasmi</h2>
+                <ul class="text-xs text-slate-300 space-y-1 list-disc list-inside">
+                    <li th:text="#{summary.channel.pdrm}">PDRM (Polis Diraja Malaysia) — Balai polis berhampiran</li>
+                    <li th:text="#{summary.channel.nsrc}">NSRC 997 — National Scam Response Centre</li>
+                    <li th:text="#{summary.channel.mcmc}">MCMC — Suruhanjaya Komunikasi dan Multimedia Malaysia</li>
+                    <li th:text="#{summary.channel.cyber999}">Cyber999 — CyberSecurity Malaysia (MyCERT)</li>
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

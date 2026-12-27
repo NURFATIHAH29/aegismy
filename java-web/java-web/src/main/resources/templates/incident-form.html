@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="${isEdit} ? 'Kemas Kini Insiden — AegisMY' : 'Rekod Insiden Baharu — AegisMY'">Borang Insiden — AegisMY</title>
+    <title th:text="${isEdit} ? #{incident.form.title.edit} : #{incident.form.title.new}">Borang Insiden — AegisMY</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans flex flex-col">
@@ -14,18 +14,19 @@
         <div class="flex items-center justify-between gap-4">
             <div>
                 <h2 class="text-2xl font-extrabold text-white"
-                    th:text="${isEdit} ? 'Kemas Kini Rekod Insiden' : 'Rekod Insiden Baharu'">Rekod Insiden Baharu</h2>
-                <p class="text-sm text-slate-400 mt-1">Medan bertanda <span class="text-rose-400">*</span> wajib diisi.</p>
+                    th:text="${isEdit} ? #{incident.form.heading.edit} : #{incident.form.heading.new}">Rekod Insiden Baharu</h2>
+                <p class="text-sm text-slate-400 mt-1" th:utext="#{incident.form.required.note}">Medan bertanda <span class="text-rose-400">*</span> wajib diisi.</p>
             </div>
             <a th:href="${isEdit} ? @{/incidents/{id}(id=${incident.id})} : @{/incidents}"
-               class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 border border-slate-700 hover:bg-slate-800 transition">
+               class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 border border-slate-700 hover:bg-slate-800 transition"
+               th:utext="#{incident.form.back}">
                 &larr; Kembali
             </a>
         </div>
 
         <!-- Ralat Validasi -->
         <div th:if="${errors != null && !errors.isEmpty()}" class="rounded-xl bg-red-500/10 border border-red-500/30 p-4 text-sm text-red-300 space-y-1">
-            <p class="font-semibold">Sila semak perkara berikut:</p>
+            <p class="font-semibold" th:text="#{incident.form.errors.heading}">Sila semak perkara berikut:</p>
             <ul class="list-disc list-inside text-xs space-y-0.5">
                 <li th:each="err : ${errors}" th:text="${err}"></li>
             </ul>
@@ -39,18 +40,18 @@
             <!-- Jenis Insiden (Wajib) -->
             <div>
                 <label for="incidentType" class="block text-sm font-medium text-slate-300 mb-1.5">
-                    Jenis Insiden <span class="text-rose-400">*</span>
+                    <span th:text="#{incident.form.type.label}">Jenis Insiden</span> <span class="text-rose-400">*</span>
                 </label>
                 <select id="incidentType" th:field="*{incidentType}" required
                         class="w-full rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    <option value="">-- Pilih Jenis Insiden --</option>
+                    <option value="" th:text="#{incident.form.type.placeholder}">-- Pilih Jenis Insiden --</option>
                     <option value="Online Sexual Extortion (Sextortion)">Online Sexual Extortion (Sextortion)</option>
                     <option value="Phishing Link / QR">Phishing Link / QR</option>
                     <option value="Malicious File / APK">Malicious File / APK</option>
                     <option value="E-Commerce Scam">E-Commerce Scam</option>
                     <option value="Investment / Financial Scam">Investment / Financial Scam</option>
                     <option value="Account Takeover / Impersonation">Account Takeover / Impersonation</option>
-                    <option value="Other">Lain-lain</option>
+                    <option value="Other" th:text="#{incident.form.type.other}">Lain-lain</option>
                 </select>
             </div>
 
@@ -58,16 +59,18 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label for="incidentDate" class="block text-sm font-medium text-slate-300 mb-1.5">
-                        Tarikh Insiden <span class="text-rose-400">*</span>
+                        <span th:text="#{incident.form.date.label}">Tarikh Insiden</span> <span class="text-rose-400">*</span>
                     </label>
                     <input type="date" id="incidentDate" th:field="*{incidentDate}" required
                            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 </div>
                 <div>
-                    <label for="platformUsed" class="block text-sm font-medium text-slate-300 mb-1.5">
+                    <label for="platformUsed" class="block text-sm font-medium text-slate-300 mb-1.5"
+                           th:text="#{incident.form.platform.label}">
                         Platform Digunakan (Pilihan)
                     </label>
                     <input type="text" id="platformUsed" th:field="*{platformUsed}"
+                           th:placeholder="#{incident.form.platform.placeholder}"
                            placeholder="Contoh: WhatsApp, Telegram, Instagram, Shopee"
                            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 </div>
@@ -76,9 +79,10 @@
             <!-- Penerangan Insiden (Wajib) -->
             <div>
                 <label for="description" class="block text-sm font-medium text-slate-300 mb-1.5">
-                    Penerangan / Kronologi Ringkas <span class="text-rose-400">*</span>
+                    <span th:text="#{incident.form.desc.label}">Penerangan / Kronologi Ringkas</span> <span class="text-rose-400">*</span>
                 </label>
                 <textarea id="description" th:field="*{description}" rows="5" required
+                          th:placeholder="#{incident.form.desc.placeholder}"
                           placeholder="Terangkan apa yang berlaku mengikut urutan masa..."
                           class="w-full rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
             </div>
@@ -86,18 +90,22 @@
             <!-- Pengecam Pihak Lain & Jumlah Terlibat (Pilihan) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label for="otherPartyIdentifier" class="block text-sm font-medium text-slate-300 mb-1.5">
+                    <label for="otherPartyIdentifier" class="block text-sm font-medium text-slate-300 mb-1.5"
+                           th:text="#{incident.form.otherParty.label}">
                         Akaun / Telefon / Username Pihak Lain (Pilihan)
                     </label>
                     <input type="text" id="otherPartyIdentifier" th:field="*{otherPartyIdentifier}"
+                           th:placeholder="#{incident.form.otherParty.placeholder}"
                            placeholder="Contoh: 012-3456789 / @username"
                            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 </div>
                 <div>
-                    <label for="amountInvolved" class="block text-sm font-medium text-slate-300 mb-1.5">
+                    <label for="amountInvolved" class="block text-sm font-medium text-slate-300 mb-1.5"
+                           th:text="#{incident.form.amount.label}">
                         Jumlah Kerugian / Terlibat (RM, Pilihan)
                     </label>
                     <input type="number" step="0.01" min="0" id="amountInvolved" th:field="*{amountInvolved}"
+                           th:placeholder="#{incident.form.amount.placeholder}"
                            placeholder="Contoh: 500.00"
                            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 </div>
@@ -105,11 +113,12 @@
 
             <div class="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-slate-800">
                 <a th:href="${isEdit} ? @{/incidents/{id}(id=${incident.id})} : @{/incidents}"
-                   class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 border border-slate-700 hover:bg-slate-800 transition">
+                   class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 border border-slate-700 hover:bg-slate-800 transition"
+                   th:text="#{incident.form.btn.cancel}">
                     Batal
                 </a>
                 <button type="submit"
-                        th:text="${isEdit} ? 'Simpan Perubahan' : 'Simpan Rekod'"
+                        th:text="${isEdit} ? #{incident.form.btn.update} : #{incident.form.btn.save}"
                         class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition shadow-lg shadow-indigo-600/20">
                     Simpan Rekod
                 </button>
