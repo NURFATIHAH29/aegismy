@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengesahan 2FA — AegisMY</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans flex items-center justify-center px-4">
+
+    <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl shadow-xl p-6 sm:p-8 space-y-6">
+        <div class="text-center space-y-2">
+            <div class="w-12 h-12 rounded-xl bg-indigo-600 flex items-center justify-center font-bold text-xl mx-auto shadow-lg shadow-indigo-500/30">
+                A
+            </div>
+            <h1 class="text-xl font-bold text-white">Pengesahan Dua Faktor (2FA)</h1>
+            <p class="text-sm text-slate-400">
+                Masukkan kod 6-digit daripada aplikasi pengesah anda untuk melengkapkan log masuk.
+            </p>
+        </div>
+
+        <div th:if="${error}" class="rounded-xl bg-red-500/10 border border-red-500/30 p-3.5 text-sm text-red-300" th:text="${error}"></div>
+
+        <form th:action="@{/login/2fa}" method="post" class="space-y-4">
+            <div>
+                <label for="code" class="sr-only">Kod 6-digit</label>
+                <input type="text" id="code" name="code" maxlength="6" inputmode="numeric" pattern="[0-9]{6}"
+                       placeholder="000000" required autofocus autocomplete="one-time-code"
+                       class="w-full text-center tracking-[0.5em] text-2xl font-mono rounded-xl bg-slate-950 border border-slate-700 px-4 py-3.5 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+
+            <button type="submit"
+                    class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition shadow-lg shadow-indigo-600/20">
+                Sahkan &amp; Log Masuk
+            </button>
+        </form>
+
+        <div class="text-center pt-2 border-t border-slate-800">
+            <a href="/login" class="text-xs text-slate-400 hover:text-white transition">
+                &larr; Kembali ke halaman Log Masuk
+            </a>
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{faq.subtitle} + ' — AegisMY'">Soalan Lazim (FAQ) — AegisMY</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans flex flex-col">
+
+    <!-- Navbar daripada Fragment -->
+    <header th:replace="~{fragments/layout :: navbar('faq')}"></header>
+
+    <main class="max-w-3xl mx-auto px-4 py-12 flex-1 space-y-6">
+        <div>
+            <p class="text-xs uppercase tracking-wider text-indigo-400 font-semibold">FAQ</p>
+            <h2 class="text-3xl font-extrabold text-white mt-1" th:text="#{faq.title}">Soalan Lazim</h2>
+            <p class="text-sm text-slate-400 mt-1" th:text="#{faq.desc}">Jawapan ringkas kepada soalan yang kerap ditanya mengenai AegisMY.</p>
+        </div>
+
+        <div class="space-y-3">
+            <details class="group rounded-2xl bg-slate-900 border border-slate-800 p-5" open>
+                <summary class="cursor-pointer font-semibold text-sm text-white list-none flex items-center justify-between">
+                    <span th:text="#{faq.q1}">Adakah saya perlu mendaftar akaun untuk guna AegisMY?</span>
+                    <span class="text-slate-400 group-open:rotate-180 transition">▾</span>
+                </summary>
+                <p class="mt-3 text-xs text-slate-300 leading-relaxed" th:utext="#{faq.a1}">
+                    Tidak. Analisis URL, nyahkod kod QR, dan analisis fail boleh digunakan terus dalam <strong>Public Mode</strong> tanpa log masuk.
+                </p>
+            </details>
+
+            <details class="group rounded-2xl bg-slate-900 border border-slate-800 p-5">
+                <summary class="cursor-pointer font-semibold text-sm text-white list-none flex items-center justify-between">
+                    <span th:text="#{faq.q2}">Adakah fail atau URL yang saya imbas akan disimpan oleh sistem?</span>
+                    <span class="text-slate-400 group-open:rotate-180 transition">▾</span>
+                </summary>
+                <p class="mt-3 text-xs text-slate-300 leading-relaxed" th:text="#{faq.a2}">
+                    Tidak. Semua URL, imej kod QR, fail yang dianalisis, dan jawapan penilaian scam tidak disimpan selepas keputusan dipaparkan.
+                </p>
+            </details>
+
+            <details class="group rounded-2xl bg-slate-900 border border-slate-800 p-5">
+                <summary class="cursor-pointer font-semibold text-sm text-white list-none flex items-center justify-between">
+                    <span th:text="#{faq.q3}">Adakah AegisMY menghantar laporan polis secara automatik?</span>
+                    <span class="text-slate-400 group-open:rotate-180 transition">▾</span>
+                </summary>
+                <p class="mt-3 text-xs text-slate-300 leading-relaxed" th:text="#{faq.a3}">
+                    Tidak. AegisMY hanya membantu anda menyusun maklumat dan bukti insiden dalam bentuk ringkasan PDF.
+                </p>
+            </details>
+
+            <details class="group rounded-2xl bg-slate-900 border border-slate-800 p-5">
+                <summary class="cursor-pointer font-semibold text-sm text-white list-none flex items-center justify-between">
+                    <span th:text="#{faq.q4}">Bagaimana cara mengaktifkan 2FA?</span>
+                    <span class="text-slate-400 group-open:rotate-180 transition">▾</span>
+                </summary>
+                <p class="mt-3 text-xs text-slate-300 leading-relaxed" th:utext="#{faq.a4}">
+                    Selepas log masuk, klik butang <strong>2FA</strong> di bahagian atas laman web. Imbas kod QR menggunakan aplikasi <strong>Google Authenticator</strong> atau <strong>Authy</strong> di telefon anda.
+                </p>
+            </details>
+
+            <details class="group rounded-2xl bg-slate-900 border border-slate-800 p-5">
+                <summary class="cursor-pointer font-semibold text-sm text-white list-none flex items-center justify-between">
+                    <span th:text="#{faq.q5}">Adakah keputusan "LOW" bermakna pautan/fail itu 100% selamat?</span>
+                    <span class="text-slate-400 group-open:rotate-180 transition">▾</span>
+                </summary>
+                <p class="mt-3 text-xs text-slate-300 leading-relaxed" th:text="#{faq.a5}">
+                    Tidak. Keputusan AegisMY adalah penunjuk risiko berdasarkan ciri-ciri yang dianalisis, bukan jaminan keselamatan mutlak.
+                </p>
+            </details>
+        </div>
+    </main>
+
+    <!-- Footer + Quick Exit Script daripada Fragment -->
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

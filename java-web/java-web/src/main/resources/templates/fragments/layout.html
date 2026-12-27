@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+    <!-- FRAGMENT 1: NAVBAR -->
+    <header th:fragment="navbar(activePage)" class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-10">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+            <!-- Kiri: Logo -->
+            <a href="/" class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-lg shadow-lg shadow-indigo-500/30">
+                    A
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-white leading-none">AegisMY</h1>
+                    <p class="text-xs text-slate-400" th:text="#{nav.subtitle}">Platform Penilaian Risiko Siber Malaysia</p>
+                </div>
+            </a>
+
+            <!-- Tengah: Navigasi Utama -->
+            <nav class="hidden md:flex items-center gap-5 text-xs font-medium text-slate-300">
+                <a href="/" th:text="#{nav.home}"
+                   th:classappend="${activePage == 'home'} ? 'text-indigo-400 font-semibold' : 'hover:text-white transition'">
+                    Home
+                </a>
+                <a th:if="${session.user != null}" href="/dashboard" th:text="#{nav.dashboard}"
+                   th:classappend="${activePage == 'dashboard'} ? 'text-indigo-400 font-semibold' : 'hover:text-white transition'">
+                    Dashboard
+                </a>
+                <a href="/about" th:text="#{nav.about}"
+                   th:classappend="${activePage == 'about'} ? 'text-indigo-400 font-semibold' : 'hover:text-white transition'">
+                    About
+                </a>
+                <a href="/faq" th:text="#{nav.faq}"
+                   th:classappend="${activePage == 'faq'} ? 'text-indigo-400 font-semibold' : 'hover:text-white transition'">
+                    FAQ
+                </a>
+            </nav>
+
+            <!-- Kanan: Togol Bahasa + Auth/Mode + Quick Exit -->
+            <div class="flex flex-wrap items-center gap-2.5">
+                <!-- Togol EN | BM (NFR-LANG-01) -->
+                <div class="flex items-center rounded-lg border border-slate-700 bg-slate-800/80 overflow-hidden text-xs font-semibold">
+                    <a th:href="@{''(lang='en')}"
+                       th:classappend="${#locale.language == 'en'} ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-700 hover:text-white'"
+                       class="px-2.5 py-1.5 transition">EN</a>
+                    <span class="text-slate-600">|</span>
+                    <a th:href="@{''(lang='ms')}"
+                       th:classappend="${#locale.language != 'en'} ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-700 hover:text-white'"
+                       class="px-2.5 py-1.5 transition">BM</a>
+                </div>
+
+                <!-- Bila BELUM login (Public Mode) -->
+                <div th:if="${session.user == null}" class="flex items-center gap-2">
+                    <span class="hidden sm:inline-block text-xs px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                          th:text="#{nav.public_mode}">
+                        Public Mode
+                    </span>
+                    <a href="/login" th:text="#{nav.login}"
+                       class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 border border-slate-600 hover:bg-slate-800 transition">
+                        Log Masuk
+                    </a>
+                    <a href="/register" th:text="#{nav.register}"
+                       class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition shadow-sm">
+                        Daftar
+                    </a>
+                </div>
+
+                <!-- Bila DAH login (Registered Mode) -->
+                <div th:if="${session.user != null}" class="flex items-center gap-2">
+                    <a href="/dashboard" th:text="#{nav.dashboard}"
+                       class="md:hidden px-3 py-1.5 rounded-lg text-xs font-semibold text-indigo-300 border border-indigo-500/40 hover:bg-indigo-600/20 transition">
+                        Dashboard
+                    </a>
+                    <a href="/incidents" th:text="#{nav.incidents}"
+                       class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 border border-slate-600 hover:bg-slate-800 transition">
+                        Rekod Insiden
+                    </a>
+                    <a href="/account/2fa/setup" th:text="#{nav.2fa}"
+                       class="px-3 py-1.5 rounded-lg text-xs font-semibold text-indigo-300 border border-indigo-500/40 hover:bg-indigo-600/20 transition">
+                        2FA
+                    </a>
+                    <a href="/logout" th:text="#{nav.logout}"
+                       class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition">
+                        Log Keluar
+                    </a>
+                    <button type="button" onclick="quickExit()" th:text="#{nav.quick_exit}"
+                            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 hover:bg-red-700 text-white transition shadow-sm cursor-pointer">
+                        Quick Exit
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- FRAGMENT 2: FOOTER + QUICK EXIT SCRIPT -->
+    <div th:fragment="footer">
+        <footer class="border-t border-slate-800 bg-slate-900/50 mt-12">
+            <div class="max-w-5xl mx-auto px-4 py-6 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
+                <p th:text="#{footer.text}">
+                    AegisMY &mdash; Prototaip FYP (UMT). Keputusan adalah penilaian risiko automatik, bukan jaminan keselamatan mutlak.
+                </p>
+                <div class="flex flex-wrap gap-4">
+                    <a href="/about" class="hover:text-white transition" th:text="#{nav.about}">About</a>
+                    <a href="/faq" class="hover:text-white transition" th:text="#{nav.faq}">FAQ</a>
+                    <a href="/privacy" class="hover:text-white transition" th:text="#{footer.privacy}">Privacy Policy</a>
+                    <a href="/terms" class="hover:text-white transition" th:text="#{footer.terms}">Terms &amp; Conditions</a>
+                </div>
+            </div>
+        </footer>
+
+        <script>
+            function quickExit() {
+                navigator.sendBeacon('/logout');
+                window.location.replace('https://www.google.com');
+            }
+        </script>
+    </div>
+
+</body>
+</html>

@@ -1,5 +1,8 @@
 package com.aegismy.javaweb;
 
+
+import com.aegismy.User.User;
+import com.aegismy.User.UserRepository;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Controller;
@@ -17,11 +20,13 @@ public class AuthController {
 
     private final UserRepository userRepository;
     private final EmailService emailService;
+    private final TotpService totpService;
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-    public AuthController(UserRepository userRepository, EmailService emailService) {
+    public AuthController(UserRepository userRepository, EmailService emailService, TotpService totpService) {
         this.userRepository = userRepository;
         this.emailService = emailService;
+        this.totpService = totpService;
     }
 
     @GetMapping("/register")
@@ -120,9 +125,132 @@ public class AuthController {
             return "login";
         }
 
+        // Semak jika 2FA diaktifkan (UC-01 S2.2 / FR-AUTH-05)
+        if (user.isTwoFactorEnabled() && user.getTwoFactorSecret() != null) {
+            session.setAttribute("pendingUserId", user.getId());
+            return "redirect:/login/2fa";
+        }
+
         session.setAttribute("userId", user.getId());
         session.setAttribute("userEmail", user.getEmail());
+        session.setAttribute("user", user);
         return "redirect:/";
+    }
+
+    @GetMapping("/login/2fa")
+    public String showLogin2fa(HttpSession session) {
+        if (session.getAttribute("pendingUserId") == null) {
+            return "redirect:/login";
+        }
+        return "login-2fa";
+    }
+
+    @PostMapping("/login/2fa")
+    public String verifyLogin2fa(@RequestParam String code, HttpSession session, Model model) {
+        Long pendingUserId = (Long) session.getAttribute("pendingUserId");
+        if (pendingUserId == null) {
+            return "redirect:/login";
+        }
+
+        Optional<User> userOpt = userRepository.findById(pendingUserId);
+        if (userOpt.isEmpty()) {
+            session.removeAttribute("pendingUserId");
+            return "redirect:/login";
+        }
+
+        User user = userOpt.get();
+        String cleanCode = code == null ? "" : code.trim();
+        if (!totpService.verifyCode(user.getTwoFactorSecret(), cleanCode)) {
+            model.addAttribute("error", "Kod pengesahan 6-digit tidak sah. Sila cuba lagi.");
+            return "login-2fa";
+        }
+
+        session.removeAttribute("pendingUserId");
+        session.setAttribute("userId", user.getId());
+        session.setAttribute("userEmail", user.getEmail());
+        session.setAttribute("user", user);
+        return "redirect:/";
+    }
+
+    @GetMapping("/account/2fa/setup")
+    public String show2faSetup(HttpSession session, Model model) {
+        Long userId = (Long) session.getAttribute("userId");
+        if (userId == null) {
+            return "redirect:/login";
+        }
+
+        Optional<User> userOpt = userRepository.findById(userId);
+        if (userOpt.isEmpty()) {
+            return "redirect:/login";
+        }
+
+        User user = userOpt.get();
+        model.addAttribute("twoFactorEnabled", user.isTwoFactorEnabled());
+
+        if (!user.isTwoFactorEnabled()) {
+            String tempSecret = (String) session.getAttribute("temp2faSecret");
+            if (tempSecret == null) {
+                tempSecret = totpService.generateSecret();
+                session.setAttribute("temp2faSecret", tempSecret);
+            }
+            model.addAttribute("secret", tempSecret);
+            model.addAttribute("qrCodeUri", totpService.getQrCodeImageUri(tempSecret, user.getEmail()));
+        }
+
+        return "setup-2fa";
+    }
+
+    @PostMapping("/account/2fa/enable")
+    public String enable2fa(@RequestParam String code, HttpSession session, Model model) {
+        Long userId = (Long) session.getAttribute("userId");
+        String tempSecret = (String) session.getAttribute("temp2faSecret");
+        if (userId == null) {
+            return "redirect:/login";
+        }
+
+        Optional<User> userOpt = userRepository.findById(userId);
+        if (userOpt.isEmpty() || tempSecret == null) {
+            return "redirect:/account/2fa/setup";
+        }
+
+        User user = userOpt.get();
+        String cleanCode = code == null ? "" : code.trim();
+        if (!totpService.verifyCode(tempSecret, cleanCode)) {
+            model.addAttribute("error", "Kod tidak sah. Sila pastikan masa peranti tepat dan cuba lagi.");
+            model.addAttribute("twoFactorEnabled", false);
+            model.addAttribute("secret", tempSecret);
+            model.addAttribute("qrCodeUri", totpService.getQrCodeImageUri(tempSecret, user.getEmail()));
+            return "setup-2fa";
+        }
+
+        user.setTwoFactorSecret(tempSecret);
+        user.setTwoFactorEnabled(true);
+        userRepository.save(user);
+
+        session.removeAttribute("temp2faSecret");
+        session.setAttribute("user", user);
+        model.addAttribute("twoFactorEnabled", true);
+        model.addAttribute("success", "Pengesahan Dua Faktor (2FA) berjaya diaktifkan!");
+        return "setup-2fa";
+    }
+
+    @PostMapping("/account/2fa/disable")
+    public String disable2fa(HttpSession session, Model model) {
+        Long userId = (Long) session.getAttribute("userId");
+        if (userId == null) {
+            return "redirect:/login";
+        }
+
+        Optional<User> userOpt = userRepository.findById(userId);
+        if (userOpt.isPresent()) {
+            User user = userOpt.get();
+            user.setTwoFactorEnabled(false);
+            user.setTwoFactorSecret(null);
+            userRepository.save(user);
+            session.setAttribute("user", user);
+        }
+
+        return "redirect:/account/2fa/setup";
     }
 
     @GetMapping("/forgot-password")

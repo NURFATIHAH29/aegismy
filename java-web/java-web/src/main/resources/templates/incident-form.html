@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${isEdit} ? 'Kemas Kini Insiden — AegisMY' : 'Rekod Insiden Baharu — AegisMY'">Borang Insiden — AegisMY</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans flex flex-col">
+
+    <header th:replace="~{fragments/layout :: navbar('incidents')}"></header>
+
+    <main class="max-w-3xl mx-auto px-4 py-10 flex-1 w-full space-y-6">
+        <div class="flex items-center justify-between gap-4">
+            <div>
+                <h2 class="text-2xl font-extrabold text-white"
+                    th:text="${isEdit} ? 'Kemas Kini Rekod Insiden' : 'Rekod Insiden Baharu'">Rekod Insiden Baharu</h2>
+                <p class="text-sm text-slate-400 mt-1">Medan bertanda <span class="text-rose-400">*</span> wajib diisi.</p>
+            </div>
+            <a th:href="${isEdit} ? @{/incidents/{id}(id=${incident.id})} : @{/incidents}"
+               class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 border border-slate-700 hover:bg-slate-800 transition">
+                &larr; Kembali
+            </a>
+        </div>
+
+        <!-- Ralat Validasi -->
+        <div th:if="${errors != null && !errors.isEmpty()}" class="rounded-xl bg-red-500/10 border border-red-500/30 p-4 text-sm text-red-300 space-y-1">
+            <p class="font-semibold">Sila semak perkara berikut:</p>
+            <ul class="list-disc list-inside text-xs space-y-0.5">
+                <li th:each="err : ${errors}" th:text="${err}"></li>
+            </ul>
+        </div>
+
+        <form th:action="${isEdit} ? @{/incidents/{id}/update(id=${incident.id})} : @{/incidents}"
+              th:object="${incident}"
+              method="post"
+              class="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-5">
+
+            <!-- Jenis Insiden (Wajib) -->
+            <div>
+                <label for="incidentType" class="block text-sm font-medium text-slate-300 mb-1.5">
+                    Jenis Insiden <span class="text-rose-400">*</span>
+                </label>
+                <select id="incidentType" th:field="*{incidentType}" required
+                        class="w-full rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="">-- Pilih Jenis Insiden --</option>
+                    <option value="Online Sexual Extortion (Sextortion)">Online Sexual Extortion (Sextortion)</option>
+                    <option value="Phishing Link / QR">Phishing Link / QR</option>
+                    <option value="Malicious File / APK">Malicious File / APK</option>
+                    <option value="E-Commerce Scam">E-Commerce Scam</option>
+                    <option value="Investment / Financial Scam">Investment / Financial Scam</option>
+                    <option value="Account Takeover / Impersonation">Account Takeover / Impersonation</option>
+                    <option value="Other">Lain-lain</option>
+                </select>
+            </div>
+
+            <!-- Tarikh Insiden (Wajib) & Platform (Pilihan) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="incidentDate" class="block text-sm font-medium text-slate-300 mb-1.5">
+                        Tarikh Insiden <span class="text-rose-400">*</span>
+                    </label>
+                    <input type="date" id="incidentDate" th:field="*{incidentDate}" required
+                           class="w-full rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label for="platformUsed" class="block text-sm font-medium text-slate-300 mb-1.5">
+                        Platform Digunakan (Pilihan)
+                    </label>
+                    <input type="text" id="platformUsed" th:field="*{platformUsed}"
+                           placeholder="Contoh: WhatsApp, Telegram, Instagram, Shopee"
+                           class="w-full rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+            </div>
+
+            <!-- Penerangan Insiden (Wajib) -->
+            <div>
+                <label for="description" class="block text-sm font-medium text-slate-300 mb-1.5">
+                    Penerangan / Kronologi Ringkas <span class="text-rose-400">*</span>
+                </label>
+                <textarea id="description" th:field="*{description}" rows="5" required
+                          placeholder="Terangkan apa yang berlaku mengikut urutan masa..."
+                          class="w-full rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            </div>
+
+            <!-- Pengecam Pihak Lain & Jumlah Terlibat (Pilihan) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="otherPartyIdentifier" class="block text-sm font-medium text-slate-300 mb-1.5">
+                        Akaun / Telefon / Username Pihak Lain (Pilihan)
+                    </label>
+                    <input type="text" id="otherPartyIdentifier" th:field="*{otherPartyIdentifier}"
+                           placeholder="Contoh: 012-3456789 / @username"
+                           class="w-full rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label for="amountInvolved" class="block text-sm font-medium text-slate-300 mb-1.5">
+                        Jumlah Kerugian / Terlibat (RM, Pilihan)
+                    </label>
+                    <input type="number" step="0.01" min="0" id="amountInvolved" th:field="*{amountInvolved}"
+                           placeholder="Contoh: 500.00"
+                           class="w-full rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-slate-800">
+                <a th:href="${isEdit} ? @{/incidents/{id}(id=${incident.id})} : @{/incidents}"
+                   class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 border border-slate-700 hover:bg-slate-800 transition">
+                    Batal
+                </a>
+                <button type="submit"
+                        th:text="${isEdit} ? 'Simpan Perubahan' : 'Simpan Rekod'"
+                        class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition shadow-lg shadow-indigo-600/20">
+                    Simpan Rekod
+                </button>
+            </div>
+        </form>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

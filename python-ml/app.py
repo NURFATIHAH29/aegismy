@@ -5,6 +5,9 @@ import difflib
 import joblib
 import requests
 import pandas as pd
+import hashlib
+import math
+from collections import Counter
 from urllib.parse import urljoin
 from flask import Flask, request, jsonify
 
@@ -143,20 +146,6 @@ def extract_features(url: str):
         indicators.append("Mengandungi aksara '@' yang boleh mengelirukan")
     if has_risky_tld:
         indicators.append("Menggunakan domain TLD yang kerap disalahgunakan")
-    # 5. Semak nama fail di dalam arkib ZIP (statik dalam memori, tanpa ekstrak/execute)
-    if magic_type == "ZIP / APK / Office Document" or lower_name.endswith(".zip"):
-        try:
-            with zipfile.ZipFile(io.BytesIO(raw_bytes)) as zf:
-                bad_inner = [
-                    name for name in zf.namelist()
-                    if name.lower().endswith(DANGEROUS_EXTENSIONS)
-                ]
-                if bad_inner:
-                    score += 0.55
-                    sample = ", ".join(bad_inner[:3])
-                    indicators.append(f"Fail berisiko tinggi dikesan di dalam arkib ZIP: {sample}")
-        except zipfile.BadZipFile:
-            indicators.append("Struktur arkib ZIP rosak atau tidak sah")
 
     if not indicators:
         indicators.append("Tiada corak mencurigakan yang ketara")
@@ -219,7 +208,7 @@ def analyze_url():
     feats, indicators, meta = extract_features(final_url)
 
     if was_unshortened:
-        indicators.insert(0, f"Pautan dipendekkan Ã¢â‚¬â€ menghala ke: {final_url}")
+        indicators.insert(0, f"Pautan dipendekkan — menghala ke: {final_url}")
     elif unshorten_err:
         indicators.insert(0, "Pautan pendek gagal dibongkar (mungkin tamat tempoh / disekat)")
 
@@ -262,10 +251,6 @@ def analyze_url():
         "disclaimer": "Keputusan ini adalah penilaian risiko automatik dan bukan jaminan keselamatan mutlak."
     })
 
-
-import hashlib
-import math
-from collections import Counter
 
 MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB (FR-FIL-01)
 
@@ -332,7 +317,7 @@ def analyze_file():
         indicators.append("Dokumen Office yang menyokong makro (boleh mengandungi skrip berbahaya)")
     elif lower_name.endswith(ARCHIVE_EXTENSIONS):
         score += 0.25
-        indicators.append("Fail arkib/mampat â€” kerap digunakan untuk menyembunyikan fail berbahaya")
+        indicators.append("Fail arkib/mampat — kerap digunakan untuk menyembunyikan fail berbahaya")
 
     # 2. Semak double extension (contoh: invois.pdf.exe atau jemputan.jpg.apk)
     parts = lower_name.split(".")
@@ -353,7 +338,7 @@ def analyze_file():
     # 4. Semak Shannon Entropy (fail packed/encrypted)
     if entropy >= 7.5 and not lower_name.endswith((".jpg", ".jpeg", ".png", ".gif", ".zip", ".rar", ".7z")):
         score += 0.20
-        indicators.append(f"Entropi tinggi ({entropy:.2f}/8.0) â€” kemungkinan fail dipadatkan atau dikaburkan (obfuscated)")
+        indicators.append(f"Entropi tinggi ({entropy:.2f}/8.0) — kemungkinan fail dipadatkan atau dikaburkan (obfuscated)")
 
     # 5. Semak nama fail di dalam arkib ZIP (statik dalam memori, tanpa ekstrak/execute)
     if magic_type == "ZIP / APK / Office Document" or lower_name.endswith(".zip"):
@@ -403,5 +388,6 @@ def analyze_file():
         "precautions": advice,
         "disclaimer": "Fail dianalisis secara statik tanpa dijalankan (no execution). Keputusan bukan jaminan keselamatan mutlak."
     })
+
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000, debug=True)

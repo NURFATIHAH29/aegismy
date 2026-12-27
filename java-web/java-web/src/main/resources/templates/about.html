@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{about.subtitle} + ' — AegisMY'">Tentang Kami — AegisMY</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans flex flex-col">
+
+    <!-- Navbar daripada Fragment -->
+    <header th:replace="~{fragments/layout :: navbar('about')}"></header>
+
+    <main class="max-w-3xl mx-auto px-4 py-12 flex-1 space-y-8">
+        <div class="space-y-3">
+            <p class="text-xs uppercase tracking-wider text-indigo-400 font-semibold" th:text="#{about.kicker}">Mengenai AegisMY</p>
+            <h2 class="text-3xl font-extrabold text-white" th:text="#{about.title}">Satu Platform Bersepadu untuk Keselamatan Siber Malaysia</h2>
+            <p class="text-sm text-slate-300 leading-relaxed" th:text="#{about.intro}">
+                AegisMY ialah platform berasaskan web yang dibangunkan sebagai Projek Tahun Akhir (FYP) di Fakulti Sains Komputer dan Matematik, Universiti Malaysia Terengganu (UMT). Platform ini direka untuk membantu pengguna internet di Malaysia menilai risiko jenayah siber sebelum berlaku insiden, serta menyusun bukti digital selepas insiden berlaku.
+            </p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+            <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
+                <h3 class="text-sm font-bold text-white" th:text="#{about.mission_title}">🎯 Misi</h3>
+                <p class="text-xs text-slate-400 leading-relaxed" th:text="#{about.mission_desc}">
+                    Menyediakan alat penilaian risiko yang mudah difahami untuk mengesan pautan pancingan data (phishing), kod QR berbahaya, fail berisiko, dan tawaran penipuan kewangan sebelum pengguna bertindak.
+                </p>
+            </div>
+            <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
+                <h3 class="text-sm font-bold text-white" th:text="#{about.support_title}">🛡️ Sokongan Mangsa</h3>
+                <p class="text-xs text-slate-400 leading-relaxed" th:text="#{about.support_desc}">
+                    Membantu pengguna yang terjejas oleh insiden digital menyusun rekod insiden, menyimpan bukti secara peribadi, dan merujuk saluran pelaporan rasmi Malaysia seperti PDRM, NSRC 997, dan Cyber999.
+                </p>
+            </div>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+            <h3 class="text-base font-bold text-white" th:text="#{about.modules_title}">Modul Utama</h3>
+            <ul class="space-y-2 text-sm text-slate-300 list-disc list-inside">
+                <li th:utext="#{about.mod1}"><strong>Smart Link &amp; QR Risk Analyzer:</strong> Analisis URL dengan model pembelajaran mesin (ML) dan nyahkod kod QR secara selamat tanpa membuka pautan.</li>
+                <li th:utext="#{about.mod2}"><strong>File Risk Analyzer:</strong> Pemeriksaan statik fail (maksimum 10 MB) tanpa menjalankan fail tersebut.</li>
+                <li th:utext="#{about.mod3}"><strong>Financial Scam Risk Assessment:</strong> Penilaian berasaskan peraturan untuk pembelian dalam talian dan tawaran pelaburan.</li>
+                <li th:utext="#{about.mod4}"><strong>Digital Incident Assistance:</strong> Pengurusan rekod insiden, simpanan bukti peribadi, dan eksport ringkasan PDF.</li>
+            </ul>
+        </div>
+    </main>
+
+    <!-- Footer + Quick Exit Script daripada Fragment -->
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

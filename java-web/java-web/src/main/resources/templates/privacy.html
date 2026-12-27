@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{privacy.subtitle} + ' — AegisMY'">Dasar Privasi — AegisMY</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans flex flex-col">
+
+    <!-- Navbar daripada Fragment -->
+    <header th:replace="~{fragments/layout :: navbar('')}"></header>
+
+    <main class="max-w-3xl mx-auto px-4 py-12 flex-1 space-y-6">
+        <div>
+            <p class="text-xs uppercase tracking-wider text-indigo-400 font-semibold" th:text="#{privacy.kicker}">PDPA 2010 Malaysia</p>
+            <h2 class="text-3xl font-extrabold text-white mt-1" th:text="#{privacy.title}">Dasar Privasi (Privacy Policy)</h2>
+            <p class="text-xs text-slate-500 mt-1" th:text="#{privacy.updated}">Kemaskini terakhir: Disember 2026</p>
+        </div>
+
+        <div class="space-y-5 text-sm text-slate-300 leading-relaxed bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8">
+            <section class="space-y-2">
+                <h3 class="text-base font-bold text-white" th:text="#{privacy.s1_title}">1. Data yang Dikumpul</h3>
+                <p th:text="#{privacy.s1_desc}">
+                    Semasa pendaftaran akaun, AegisMY hanya mengumpul alamat e-mel, kata laluan (disimpan dalam bentuk hash BCrypt yang tidak boleh dibaca), dan pengesahan umur (18 tahun ke atas). Jika anda mengaktifkan 2FA, kunci rahsia TOTP turut disimpan untuk pengesahan log masuk.
+                </p>
+            </section>
+
+            <section class="space-y-2">
+                <h3 class="text-base font-bold text-white" th:text="#{privacy.s2_title}">2. Tiada Sejarah Imbasan</h3>
+                <p th:utext="#{privacy.s2_desc}">
+                    URL yang dihantar, imej kod QR yang dimuat naik, fail yang diimbas, dan jawapan penilaian scam kewangan <strong>tidak disimpan</strong> selepas keputusan dipaparkan. Fail yang dimuat naik untuk analisis statik diproses dalam memori tanpa dijalankan (no execution).
+                </p>
+            </section>
+
+            <section class="space-y-2">
+                <h3 class="text-base font-bold text-white" th:text="#{privacy.s3_title}">3. Rekod Insiden &amp; Bukti</h3>
+                <p th:text="#{privacy.s3_desc}">
+                    Rekod insiden dan fail bukti yang anda muat naik secara manual disimpan secara peribadi di bawah akaun anda sahaja. Anda mempunyai kawalan penuh untuk melihat, mengemas kini, atau memadam rekod serta bukti tersebut pada bila-bila masa.
+                </p>
+            </section>
+
+            <section class="space-y-2">
+                <h3 class="text-base font-bold text-white" th:text="#{privacy.s4_title}">4. Pautan Pihak Ketiga</h3>
+                <p th:text="#{privacy.s4_desc}">
+                    AegisMY menyediakan pautan rujukan ke portal rasmi seperti Semak Mule PDRM, SC Investment Checker, dan BNM Financial Consumer Alert List. Tiada data peribadi pengguna dihantar secara automatik ke portal luar tersebut.
+                </p>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer + Quick Exit Script daripada Fragment -->
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

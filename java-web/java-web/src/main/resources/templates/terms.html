@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{terms.subtitle} + ' — AegisMY'">Terma &amp; Syarat — AegisMY</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans flex flex-col">
+
+    <!-- Navbar daripada Fragment -->
+    <header th:replace="~{fragments/layout :: navbar('')}"></header>
+
+    <main class="max-w-3xl mx-auto px-4 py-12 flex-1 space-y-6">
+        <div>
+            <p class="text-xs uppercase tracking-wider text-indigo-400 font-semibold" th:text="#{terms.kicker}">Syarat Penggunaan</p>
+            <h2 class="text-3xl font-extrabold text-white mt-1" th:text="#{terms.title}">Terma &amp; Syarat (Terms &amp; Conditions)</h2>
+            <p class="text-xs text-slate-500 mt-1" th:text="#{terms.updated}">Kemaskini terakhir: Disember 2026</p>
+        </div>
+
+        <div class="space-y-5 text-sm text-slate-300 leading-relaxed bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8">
+            <section class="space-y-2">
+                <h3 class="text-base font-bold text-white" th:text="#{terms.s1_title}">1. Kelayakan Pengguna</h3>
+                <p th:text="#{terms.s1_desc}">
+                    Platform ini bertujuan untuk kegunaan pengguna berumur 18 tahun ke atas. Pengguna di bawah umur 18 tahun yang menghadapi insiden dalam talian dinasihatkan untuk mendapatkan bantuan daripada ibu bapa, penjaga, atau orang dewasa yang dipercayai.
+                </p>
+            </section>
+
+            <section class="space-y-2">
+                <h3 class="text-base font-bold text-white" th:text="#{terms.s2_title}">2. Tiada Jaminan Pengesanan</h3>
+                <p th:text="#{terms.s2_desc}">
+                    Keputusan yang dipaparkan oleh modul analisis URL, kod QR, fail, dan penilaian scam kewangan adalah penunjuk risiko automatik sahaja. AegisMY tidak menjamin bahawa sesuatu pautan, fail, atau tawaran itu selamat atau berbahaya sepenuhnya.
+                </p>
+            </section>
+
+            <section class="space-y-2">
+                <h3 class="text-base font-bold text-white" th:text="#{terms.s3_title}">3. Bukan Laporan Polis Rasmi</h3>
+                <p th:text="#{terms.s3_desc}">
+                    Ringkasan insiden yang dijana (termasuk fail PDF) disediakan untuk membantu persiapan maklumat pengguna sahaja. AegisMY bukan agensi penguatkuasaan dan tidak menghantar laporan bagi pihak pengguna.
+                </p>
+            </section>
+
+            <section class="space-y-2">
+                <h3 class="text-base font-bold text-white" th:text="#{terms.s4_title}">4. Kegunaan Bertanggungjawab</h3>
+                <p th:text="#{terms.s4_desc}">
+                    Anda bersetuju untuk tidak menyalahgunakan platform ini, termasuk menghantar permintaan automatik secara berlebihan atau memuat naik fail berbahaya dengan niat untuk mengganggu operasi sistem.
+                </p>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer + Quick Exit Script daripada Fragment -->
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

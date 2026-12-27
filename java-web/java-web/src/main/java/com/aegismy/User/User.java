@@ -1,9 +1,9 @@
-package com.aegismy.javaweb;
+package com.aegismy.User;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
-@Entity
+@Entity(name = "ModuleUser")
 @Table(name = "users")
 public class User {
 
@@ -35,6 +35,12 @@ public class User {
     @Column(name = "reset_expiry")
     private LocalDateTime resetExpiry;
 
+    @Column(name = "two_factor_enabled", nullable = false)
+    private boolean twoFactorEnabled = false;
+
+    @Column(name = "two_factor_secret")
+    private String twoFactorSecret;
+
     public User() {}
 
     public User(String email, String passwordHash, boolean isAdultConfirmed) {
@@ -61,4 +67,8 @@ public class User {
     public void setResetToken(String resetToken) { this.resetToken = resetToken; }
     public LocalDateTime getResetExpiry() { return resetExpiry; }
     public void setResetExpiry(LocalDateTime resetExpiry) { this.resetExpiry = resetExpiry; }
+    public boolean isTwoFactorEnabled() { return twoFactorEnabled; }
+    public void setTwoFactorEnabled(boolean twoFactorEnabled) { this.twoFactorEnabled = twoFactorEnabled; }
+    public String getTwoFactorSecret() { return twoFactorSecret; }
+    public void setTwoFactorSecret(String twoFactorSecret) { this.twoFactorSecret = twoFactorSecret; }
 }

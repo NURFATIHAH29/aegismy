@@ -6,15 +6,16 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.client.RestClient;
-import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Map;
+import java.util.Optional;
 
 @Controller
 public class ScanController {
@@ -24,6 +25,11 @@ public class ScanController {
     private static final long MAX_FILE_SIZE = 10L * 1024 * 1024; // 10 MB (FR-FIL-01)
 
     private final RestClient restClient = RestClient.create();
+    private final QrDecoderService qrDecoderService;
+
+    public ScanController(QrDecoderService qrDecoderService) {
+        this.qrDecoderService = qrDecoderService;
+    }
 
     @PostMapping("/scan-scam")
     public String scanScam(
@@ -165,6 +171,42 @@ public class ScanController {
             model.addAttribute("urlResult", response);
         } catch (Exception e) {
             model.addAttribute("urlError", "Tidak dapat sambung ke servis Python ML. Pastikan app.py sedang berjalan di port 5000.");
+        }
+
+        return "index";
+    }
+
+    @PostMapping("/scan-qr")
+    public String scanQrCode(@RequestParam("qrImage") MultipartFile qrImage, Model model) {
+        model.addAttribute("activeTab", "url");
+
+        Optional<String> extractedOpt = qrDecoderService.decodeUrlFromImage(qrImage);
+        if (extractedOpt.isEmpty()) {
+            model.addAttribute("urlError", "Tiada kod QR / URL yang boleh dibaca dalam imej yang dimuat naik.");
+            return "index";
+        }
+
+        String extractedUrl = extractedOpt.get().trim();
+        model.addAttribute("extractedUrl", extractedUrl);
+        model.addAttribute("submittedUrl", extractedUrl);
+
+        if (!extractedUrl.startsWith("http://") && !extractedUrl.startsWith("https://")) {
+            model.addAttribute("urlError", "Kandungan QR bukan URL HTTP/HTTPS yang sah.");
+            return "index";
+        }
+
+        try {
+            @SuppressWarnings("unchecked")
+            Map<String, Object> response = restClient.post()
+                    .uri(PYTHON_URL_API)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(Map.of("url", extractedUrl))
+                    .retrieve()
+                    .body(Map.class);
+
+            model.addAttribute("urlResult", response);
+        } catch (Exception e) {
+            model.addAttribute("urlError", "URL berjaya diekstrak daripada QR, tetapi gagal sambung ke servis Python ML di port 5000.");
         }
 
         return "index";

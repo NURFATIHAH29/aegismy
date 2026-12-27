@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tetapan 2FA — AegisMY</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-10">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+            <a href="/" class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-lg shadow-lg shadow-indigo-500/30">A</div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-white leading-none">AegisMY</h1>
+                    <p class="text-xs text-slate-400">Tetapan Pengesahan Dua Faktor (2FA)</p>
+                </div>
+            </a>
+            <a href="/" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 border border-slate-700 hover:bg-slate-800 transition">
+                &larr; Kembali
+            </a>
+        </div>
+    </header>
+
+    <main class="max-w-lg mx-auto px-4 py-12">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl p-6 sm:p-8 space-y-6">
+
+            <div>
+                <h2 class="text-2xl font-bold text-white">Pengesahan Dua Faktor (2FA)</h2>
+                <p class="text-sm text-slate-400 mt-1">
+                    Lindungi akaun anda dengan kod 6-digit daripada aplikasi pengesah seperti Google Authenticator atau Authy.
+                </p>
+            </div>
+
+            <div th:if="${error}" class="rounded-xl bg-red-500/10 border border-red-500/30 p-3.5 text-sm text-red-300" th:text="${error}"></div>
+            <div th:if="${success}" class="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3.5 text-sm text-emerald-300" th:text="${success}"></div>
+
+            <!-- Jika 2FA BELUM diaktifkan -->
+            <div th:if="${!twoFactorEnabled}" class="space-y-5">
+                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-center space-y-3">
+                    <p class="text-xs text-slate-400">1. Imbas kod QR ini menggunakan aplikasi pengesah anda:</p>
+                    <img th:src="${qrCodeUri}" alt="Kod QR 2FA" class="mx-auto w-48 h-48 rounded-lg bg-white p-2">
+                    <p class="text-[11px] text-slate-500">Atau masukkan kunci rahsia ini secara manual:</p>
+                    <code th:text="${secret}" class="inline-block px-3 py-1 rounded bg-slate-900 border border-slate-700 text-indigo-300 font-mono text-xs select-all"></code>
+                </div>
+
+                <form th:action="@{/account/2fa/enable}" method="post" class="space-y-4">
+                    <div>
+                        <label for="code" class="block text-sm font-medium text-slate-300 mb-1.5">
+                            2. Masukkan kod 6-digit daripada aplikasi:
+                        </label>
+                        <input type="text" id="code" name="code" maxlength="6" inputmode="numeric" pattern="[0-9]{6}"
+                               placeholder="123456" required autocomplete="one-time-code"
+                               class="w-full text-center tracking-[0.4em] text-lg font-mono rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <button type="submit"
+                            class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition shadow-lg shadow-indigo-600/20">
+                        Aktifkan 2FA
+                    </button>
+                </form>
+            </div>
+
+            <!-- Jika 2FA SUDAH diaktifkan -->
+            <div th:if="${twoFactorEnabled}" class="space-y-5">
+                <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center gap-3">
+                    <span class="text-2xl">🛡️</span>
+                    <div>
+                        <p class="text-sm font-semibold text-emerald-300">2FA Sedang Aktif</p>
+                        <p class="text-xs text-slate-300">Akaun anda kini memerlukan kod 6-digit setiap kali log masuk.</p>
+                    </div>
+                </div>
+
+                <form th:action="@{/account/2fa/disable}" method="post"
+                      onsubmit="return confirm('Anda pasti mahu menyahaktifkan 2FA untuk akaun ini?');">
+                    <button type="submit"
+                            class="w-full py-2.5 rounded-xl bg-red-600/20 hover:bg-red-600/30 border border-red-500/40 text-red-300 text-sm font-semibold transition">
+                        Nyahaktifkan 2FA
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </main>
+</body>
+</html>

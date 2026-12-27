@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{dash.title} + ' — AegisMY'">Dashboard — AegisMY</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans flex flex-col">
+
+    <!-- Navbar daripada Fragment -->
+    <header th:replace="~{fragments/layout :: navbar('dashboard')}"></header>
+
+    <main class="max-w-5xl mx-auto px-4 py-10 flex-1 w-full space-y-8">
+        <!-- Welcome Banner -->
+        <div class="rounded-2xl bg-gradient-to-r from-indigo-900/40 to-slate-900 border border-indigo-500/20 p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <p class="text-xs uppercase tracking-wider text-indigo-300 font-semibold" th:text="#{dash.badge}">Mod Berdaftar (Registered Mode)</p>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1" th:text="#{dash.welcome}">Selamat Kembali</h2>
+                <p class="text-sm text-slate-300 mt-1" th:text="${session.userEmail}">user@example.com</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <span th:if="${user != null && user.twoFactorEnabled}"
+                      class="px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                    🛡️ <span th:text="#{dash.2fa_active}">2FA Aktif</span>
+                </span>
+                <a th:if="${user == null || !user.twoFactorEnabled}" href="/account/2fa/setup"
+                   class="px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition">
+                    ⚠️ <span th:text="#{dash.2fa_enable}">Aktifkan 2FA</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Quick Actions Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <a href="/" class="group p-6 rounded-2xl bg-slate-900 border border-slate-800 hover:border-indigo-500/50 transition space-y-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center text-xl">🔍</div>
+                <h3 class="text-base font-bold text-white group-hover:text-indigo-300 transition" th:text="#{dash.card1_title}">Penilaian Risiko Online</h3>
+                <p class="text-xs text-slate-400 leading-relaxed" th:text="#{dash.card1_desc}">
+                    Imbas URL mencurigakan, nyahkod kod QR, semak fail secara statik, atau nilai tawaran e-dagang dan pelaburan.
+                </p>
+            </a>
+
+            <a href="/incidents" class="group p-6 rounded-2xl bg-slate-900 border border-slate-800 hover:border-indigo-500/50 transition space-y-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-600/20 text-rose-400 flex items-center justify-center text-xl">🗂️</div>
+                <h3 class="text-base font-bold text-white group-hover:text-rose-300 transition" th:text="#{dash.card2_title}">Rekod Insiden &amp; Bukti</h3>
+                <p class="text-xs text-slate-400 leading-relaxed" th:text="#{dash.card2_desc}">
+                    Cipta, urus, dan simpan bukti digital secara peribadi, serta jana ringkasan PDF untuk persiapan pelaporan.
+                </p>
+            </a>
+
+            <a href="/account/2fa/setup" class="group p-6 rounded-2xl bg-slate-900 border border-slate-800 hover:border-indigo-500/50 transition space-y-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600/20 text-emerald-400 flex items-center justify-center text-xl">🔐</div>
+                <h3 class="text-base font-bold text-white group-hover:text-emerald-300 transition" th:text="#{dash.card3_title}">Keselamatan Akaun (2FA)</h3>
+                <p class="text-xs text-slate-400 leading-relaxed" th:text="#{dash.card3_desc}">
+                    Urus Pengesahan Dua Faktor (TOTP) menggunakan aplikasi Google Authenticator atau Authy.
+                </p>
+            </a>
+        </div>
+
+        <!-- Privacy Reminder -->
+        <div class="p-4 rounded-xl bg-slate-900/60 border border-slate-800 text-xs text-slate-400 flex items-start gap-3">
+            <span class="text-base">ℹ️</span>
+            <p th:utext="#{dash.privacy_note}">
+                Untuk melindungi privasi anda, AegisMY <strong>tidak menyimpan sejarah imbasan</strong> URL, kod QR, fail, atau jawapan penilaian scam selepas keputusan dipaparkan. Hanya rekod insiden dan bukti yang anda simpan secara manual akan berada dalam akaun ini.
+            </p>
+        </div>
+    </main>
+
+    <!-- Footer + Quick Exit Script daripada Fragment -->
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>
