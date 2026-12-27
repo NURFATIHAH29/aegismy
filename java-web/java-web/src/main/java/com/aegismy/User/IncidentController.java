@@ -1,6 +1,8 @@
 package com.aegismy.User;
 
+import com.aegismy.model.EvidenceItem;
 import com.aegismy.model.IncidentRecord;
+import com.aegismy.repository.EvidenceItemRepository;
 import com.aegismy.repository.IncidentRecordRepository;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +21,9 @@ public class IncidentController {
 
     @Autowired
     private IncidentRecordRepository incidentRecordRepository;
+
+    @Autowired
+    private EvidenceItemRepository evidenceItemRepository;
 
     @Autowired
     private UserRepository userRepository;
@@ -101,7 +106,7 @@ public class IncidentController {
         return "redirect:/incidents/" + saved.getId();
     }
 
-    // 4. Papar butiran rekod
+    // 4. Papar butiran rekod & senarai bukti digital (UC-04)
     @GetMapping("/{id}")
     public String viewIncident(@PathVariable Long id,
                                HttpSession session,
@@ -118,7 +123,12 @@ public class IncidentController {
             return "redirect:/incidents";
         }
 
-        model.addAttribute("incident", opt.get());
+        IncidentRecord incident = opt.get();
+        List<EvidenceItem> evidenceItems =
+                evidenceItemRepository.findByIncidentIdOrderByEvidenceDateAsc(incident.getId());
+
+        model.addAttribute("incident", incident);
+        model.addAttribute("evidenceItems", evidenceItems);
         return "incident-detail";
     }
 

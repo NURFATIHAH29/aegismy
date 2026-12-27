@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Butiran Insiden — AegisMY</title>
+    <title th:text="#{incident.detail.title}">Butiran Insiden — AegisMY</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans flex flex-col">
@@ -13,14 +13,17 @@
     <main class="max-w-4xl mx-auto px-4 py-10 flex-1 w-full space-y-6">
         <!-- Baris Atas -->
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <a href="/incidents" class="text-xs font-semibold text-slate-400 hover:text-white transition">&larr; Kembali ke Senarai Insiden</a>
+            <a href="/incidents" class="text-xs font-semibold text-slate-400 hover:text-white transition"
+               th:utext="#{incident.detail.back}">&larr; Kembali ke Senarai Insiden</a>
             <div class="flex flex-wrap items-center gap-2">
                 <a th:href="@{/incidents/{id}/edit(id=${incident.id})}"
-                   class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition">
+                   class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition"
+                   th:text="#{incident.detail.edit}">
                     Edit Rekod
                 </a>
                 <button type="button" onclick="document.getElementById('delete-modal').classList.remove('hidden')"
-                        class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/40 transition cursor-pointer">
+                        class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/40 transition cursor-pointer"
+                        th:text="#{incident.detail.delete}">
                     Padam Rekod
                 </button>
             </div>
@@ -36,65 +39,190 @@
                 <div>
                     <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30"
                           th:text="${incident.incidentType}">Jenis Insiden</span>
-                    <h2 class="text-2xl font-extrabold text-white mt-2">Rekod Insiden #<span th:text="${incident.id}">1</span></h2>
+                    <h2 class="text-2xl font-extrabold text-white mt-2">
+                        <span th:text="#{incident.detail.heading}">Rekod Insiden #</span><span th:text="${incident.id}">1</span>
+                    </h2>
                 </div>
                 <div class="text-right text-xs text-slate-400">
-                    <p>Tarikh Insiden</p>
+                    <p th:text="#{incident.detail.date}">Tarikh Insiden</p>
                     <p class="text-sm font-semibold text-white mt-0.5" th:text="${incident.incidentDate}">2026-12-27</p>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
                 <div class="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800">
-                    <span class="text-xs text-slate-400 block">Platform Digunakan</span>
+                    <span class="text-xs text-slate-400 block" th:text="#{incident.detail.platform}">Platform Digunakan</span>
                     <span class="text-slate-200 font-medium" th:text="${incident.platformUsed != null && !incident.platformUsed.isEmpty()} ? ${incident.platformUsed} : '-'">-</span>
                 </div>
                 <div class="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800">
-                    <span class="text-xs text-slate-400 block">Akaun / Telefon Pihak Lain</span>
+                    <span class="text-xs text-slate-400 block" th:text="#{incident.detail.otherParty}">Akaun / Telefon Pihak Lain</span>
                     <span class="text-slate-200 font-medium break-all" th:text="${incident.otherPartyIdentifier != null && !incident.otherPartyIdentifier.isEmpty()} ? ${incident.otherPartyIdentifier} : '-'">-</span>
                 </div>
                 <div class="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800">
-                    <span class="text-xs text-slate-400 block">Jumlah Terlibat</span>
+                    <span class="text-xs text-slate-400 block" th:text="#{incident.detail.amount}">Jumlah Terlibat</span>
                     <span class="text-rose-300 font-semibold"
                           th:text="${incident.amountInvolved != null} ? ('RM ' + ${#numbers.formatDecimal(incident.amountInvolved, 1, 'COMMA', 2, 'POINT')}) : '-'">-</span>
                 </div>
             </div>
 
             <div class="space-y-2">
-                <h3 class="text-sm font-semibold text-white">Penerangan / Kronologi</h3>
+                <h3 class="text-sm font-semibold text-white" th:text="#{incident.detail.description}">Penerangan / Kronologi</h3>
                 <p class="text-sm text-slate-300 whitespace-pre-line leading-relaxed bg-slate-950/60 border border-slate-800 rounded-xl p-4"
                    th:text="${incident.description}"></p>
             </div>
         </div>
 
-        <!-- Ruang Bukti Digital (Persediaan untuk UC-04) -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3">
-            <div class="flex items-center justify-between gap-3">
-                <h3 class="text-base font-bold text-white">Bukti Digital (UC-04)</h3>
-                <span class="text-xs text-slate-500">Akan diaktifkan pada langkah seterusnya</span>
+        <!-- BUKTI DIGITAL (UC-04) -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h3 class="text-lg font-bold text-white" th:text="#{evidence.title}">Bukti Digital (UC-04)</h3>
+                    <p class="text-xs text-slate-400 mt-0.5" th:text="#{evidence.subtitle}">
+                        Fail disimpan secara peribadi (bukan awam) dan dipaparkan dengan blurred thumbnail secara lalai.
+                    </p>
+                </div>
+                <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/30"
+                      th:text="#{evidence.badge}">
+                    Maks 25 MB / JPG, PNG, PDF, MP4, TXT
+                </span>
             </div>
-            <p class="text-xs text-slate-400">
-                Bukti yang dimuat naik (JPG, PNG, PDF, MP4, TXT, pautan atau nota) akan disimpan secara peribadi dan dipaparkan dengan <em>blurred thumbnail</em> secara lalai.
-            </p>
+
+            <!-- Mesej Berjaya / Ralat Bukti -->
+            <div th:if="${evidenceSuccess}" class="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3 text-sm text-emerald-300" th:text="${evidenceSuccess}"></div>
+            <div th:if="${evidenceError}" class="rounded-xl bg-rose-500/10 border border-rose-500/30 p-3 text-sm text-rose-300" th:text="${evidenceError}"></div>
+
+            <!-- Borang Tambah Bukti -->
+            <form th:action="@{/incidents/{id}/evidence/add(id=${incident.id})}" method="post" enctype="multipart/form-data"
+                  class="p-4 rounded-xl bg-slate-950/60 border border-slate-800 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="itemType" class="block text-xs text-slate-400 mb-1" th:text="#{evidence.type.label}">Jenis Bukti *</label>
+                        <select id="itemType" name="itemType" onchange="toggleEvidenceInput(this.value)" required
+                                class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500">
+                            <option value="FILE" th:text="#{evidence.type.file}">Fail / Tangkap Layar (JPG, PNG, PDF, MP4, TXT)</option>
+                            <option value="LINK" th:text="#{evidence.type.link}">Pautan (URL)</option>
+                            <option value="NOTE" th:text="#{evidence.type.note}">Nota Teks</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="evidenceDate" class="block text-xs text-slate-400 mb-1" th:text="#{evidence.date.label}">Tarikh Bukti *</label>
+                        <input type="date" id="evidenceDate" name="evidenceDate" required
+                               class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    </div>
+                </div>
+
+                <!-- Input Fail -->
+                <div id="ev-file-group">
+                    <label for="evidenceFile" class="block text-xs text-slate-400 mb-1" th:text="#{evidence.file.label}">Pilih Fail (Maksimum 25 MB) *</label>
+                    <input type="file" id="evidenceFile" name="evidenceFile" accept=".jpg,.jpeg,.png,.pdf,.mp4,.txt"
+                           class="w-full text-sm text-slate-300 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2
+                                  file:mr-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold
+                                  file:bg-indigo-600 file:text-white hover:file:bg-indigo-500">
+                </div>
+
+                <!-- Input Link / Note -->
+                <div id="ev-text-group" class="hidden">
+                    <label for="contentValue" class="block text-xs text-slate-400 mb-1" th:text="#{evidence.text.label}">Pautan atau Teks Nota *</label>
+                    <textarea id="contentValue" name="contentValue" rows="2"
+                              th:placeholder="#{evidence.text.placeholder}"
+                              placeholder="Masukkan URL mencurigakan atau nota bukti..."
+                              class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500"></textarea>
+                </div>
+
+                <div>
+                    <label for="evDescription" class="block text-xs text-slate-400 mb-1" th:text="#{evidence.desc.label}">Penerangan Bukti *</label>
+                    <textarea id="evDescription" name="description" rows="2" required
+                              th:placeholder="#{evidence.desc.placeholder}"
+                              placeholder="Contoh: Resit pindahan RM1,000 kepada akaun penjual"
+                              class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500"></textarea>
+                </div>
+
+                <button type="submit"
+                        class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition shadow-lg shadow-indigo-600/20 cursor-pointer"
+                        th:text="#{evidence.btn.add}">
+                    + Tambah Bukti
+                </button>
+            </form>
+
+            <!-- Senarai Bukti (mengikut susunan tarikh) -->
+            <div th:if="${evidenceItems == null || #lists.isEmpty(evidenceItems)}"
+                 class="text-center py-6 text-sm text-slate-500 border border-dashed border-slate-800 rounded-xl"
+                 th:text="#{evidence.empty}">
+                Belum ada item bukti ditambah untuk rekod insiden ini.
+            </div>
+
+            <div th:if="${evidenceItems != null && !#lists.isEmpty(evidenceItems)}" class="space-y-3">
+                <div th:each="ev : ${evidenceItems}"
+                     class="p-4 rounded-xl bg-slate-950/60 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-start gap-3">
+                        <!-- Blurred Thumbnail Placeholder (FR-EVD-07) -->
+                        <div th:if="${ev.itemType == 'FILE'}"
+                             class="w-12 h-12 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-lg shrink-0 select-none blur-[2px] hover:blur-0 transition"
+                             title="Blurred by default for privacy">
+                            <span th:if="${ev.contentType != null && ev.contentType.startsWith('image/')}">🖼️</span>
+                            <span th:if="${ev.contentType == 'application/pdf'}">📄</span>
+                            <span th:if="${ev.contentType == 'video/mp4'}">🎥</span>
+                            <span th:if="${ev.contentType == 'text/plain'}">📝</span>
+                        </div>
+                        <div th:if="${ev.itemType != 'FILE'}"
+                             class="w-12 h-12 rounded-lg bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center text-lg shrink-0">
+                            <span th:text="${ev.itemType == 'LINK' ? '🔗' : '🗒️'}"></span>
+                        </div>
+
+                        <div class="space-y-1 text-sm">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span th:if="${ev.itemType == 'FILE'}" class="font-semibold text-white" th:text="${ev.originalFilename}"></span>
+                                <span th:if="${ev.itemType == 'LINK'}" class="font-semibold text-white" th:text="#{evidence.link.label}">Pautan Bukti</span>
+                                <span th:if="${ev.itemType == 'NOTE'}" class="font-semibold text-white" th:text="#{evidence.note.label}">Nota Bukti</span>
+                                <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300" th:text="${ev.evidenceDate}"></span>
+                            </div>
+                            <p class="text-slate-300 text-xs" th:text="${ev.description}"></p>
+                            <p th:if="${ev.itemType != 'FILE'}" class="text-indigo-300 font-mono text-xs break-all" th:text="${ev.contentValue}"></p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 shrink-0">
+                        <a th:if="${ev.itemType == 'FILE'}"
+                           th:href="@{/incidents/{incId}/evidence/{evId}/open(incId=${incident.id}, evId=${ev.id})}"
+                           target="_blank" rel="noopener"
+                           class="px-3 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-300 border border-indigo-500/30 text-xs font-semibold transition"
+                           th:text="#{evidence.btn.open}">
+                            Buka (15 min)
+                        </a>
+                        <form th:action="@{/incidents/{incId}/evidence/{evId}/delete(incId=${incident.id}, evId=${ev.id})}"
+                              method="post"
+                              th:data-confirm-msg="#{evidence.confirm.delete}"
+                              onsubmit="return confirm(this.getAttribute('data-confirm-msg'));">
+                            <button type="submit"
+                                    class="px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-semibold transition cursor-pointer"
+                                    th:text="#{evidence.btn.delete}">
+                                Padam
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
         </div>
     </main>
 
     <!-- Modal Pengesahan Padam -->
     <div id="delete-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-            <h3 class="text-lg font-bold text-white">Sahkan Pemadaman Rekod</h3>
-            <p class="text-sm text-slate-300">
+            <h3 class="text-lg font-bold text-white" th:text="#{modal.delete.title}">Sahkan Pemadaman Rekod</h3>
+            <p class="text-sm text-slate-300" th:text="#{modal.delete.body}">
                 Adakah anda pasti mahu memadam rekod insiden ini beserta semua bukti yang berkaitan? Tindakan ini tidak boleh diundur.
             </p>
             <div class="flex items-center justify-end gap-3 pt-2">
                 <button type="button" onclick="document.getElementById('delete-modal').classList.add('hidden')"
-                        class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 border border-slate-700 hover:bg-slate-800 transition cursor-pointer">
+                        class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 border border-slate-700 hover:bg-slate-800 transition cursor-pointer"
+                        th:text="#{modal.delete.cancel}">
                     Batal
                 </button>
                 <form th:action="@{/incidents/{id}/delete(id=${incident.id})}" method="post">
                     <input type="hidden" name="confirmed" value="true">
                     <button type="submit"
-                            class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white transition cursor-pointer">
+                            class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white transition cursor-pointer"
+                            th:text="#{modal.delete.confirm}">
                         Ya, Padam Rekod
                     </button>
                 </form>
@@ -103,5 +231,20 @@
     </div>
 
     <div th:replace="~{fragments/layout :: footer}"></div>
+
+    <script>
+        function toggleEvidenceInput(type) {
+            const fileGroup = document.getElementById('ev-file-group');
+            const textGroup = document.getElementById('ev-text-group');
+            if (!fileGroup || !textGroup) return;
+            if (type === 'FILE') {
+                fileGroup.classList.remove('hidden');
+                textGroup.classList.add('hidden');
+            } else {
+                fileGroup.classList.add('hidden');
+                textGroup.classList.remove('hidden');
+            }
+        }
+    </script>
 </body>
 </html>
