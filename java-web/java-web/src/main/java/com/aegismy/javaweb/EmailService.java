@@ -1,21 +1,23 @@
 package com.aegismy.javaweb;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 
 @Service
 public class EmailService {
 
-    private final JavaMailSender mailSender;
+    @Value("${resend.api.key:}")
+    private String resendApiKey;
 
     @Value("${app.base-url:http://localhost:8080}")
     private String baseUrl;
 
-    public EmailService(JavaMailSender mailSender) {
-        this.mailSender = mailSender;
-    }
+    private final HttpClient httpClient = HttpClient.newHttpClient();
 
     public boolean sendVerificationEmail(String toEmail, String token) {
         String link = baseUrl + "/verify?token=" + token;
@@ -41,22 +43,59 @@ public class EmailService {
     }
 
     private boolean sendEmail(String toEmail, String subject, String body, String debugLink) {
-        try {
-            SimpleMailMessage message = new SimpleMailMessage();
-            message.setTo(toEmail);
-            message.setSubject(subject);
-            message.setText(body);
-            mailSender.send(message);
-            return true;
-        } catch (Exception e) {
-            // Fallback untuk ujian localhost jika SMTP belum dikonfigurasi
-            System.out.println("=== [AegisMY E-MAIL SERVICE FALLBACK] ===");
-            System.out.println("Kepada: " + toEmail);
-            System.out.println("Subjek: " + subject);
-            System.out.println("Pautan: " + debugLink);
-            System.out.println("Sebab SMTP gagal: " + e.getMessage());
-            System.out.println("=========================================");
+        if (resendApiKey == null || resendApiKey.isBlank()) {
+            printFallback(toEmail, subject, debugLink, "RESEND_API_KEY belum ditetapkan");
             return false;
         }
+
+        try {
+            String escapedSubject = escapeJson(subject);
+            String escapedHtml = escapeJson(body.replace("\n", "<br>"));
+
+            String jsonBody = """
+                {
+                  "from": "AegisMY <onboarding@resend.dev>",
+                  "to": ["%s"],
+                  "subject": "%s",
+                  "html": "%s"
+                }
+                """.formatted(escapeJson(toEmail), escapedSubject, escapedHtml);
+
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create("https://api.resend.com/emails"))
+                    .header("Authorization", "Bearer " + resendApiKey)
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
+                    .build();
+
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+            if (response.statusCode() >= 200 && response.statusCode() < 300) {
+                return true;
+            } else {
+                printFallback(toEmail, subject, debugLink, "Resend API error (" + response.statusCode() + "): " + response.body());
+                return false;
+            }
+        } catch (Exception e) {
+            printFallback(toEmail, subject, debugLink, e.getMessage());
+            return false;
+        }
+    }
+
+    private String escapeJson(String value) {
+        if (value == null) return "";
+        return value.replace("\\", "\\\\")
+                    .replace("\"", "\\\"")
+                    .replace("\r", "")
+                    .replace("\n", "\\n");
+    }
+
+    private void printFallback(String toEmail, String subject, String debugLink, String reason) {
+        System.out.println("=== [AegisMY E-MAIL SERVICE FALLBACK] ===");
+        System.out.println("Kepada: " + toEmail);
+        System.out.println("Subjek: " + subject);
+        System.out.println("Pautan: " + debugLink);
+        System.out.println("Sebab gagal: " + reason);
+        System.out.println("=========================================");
     }
 }
