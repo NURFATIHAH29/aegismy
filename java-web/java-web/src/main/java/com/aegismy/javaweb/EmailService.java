@@ -11,8 +11,11 @@ import java.net.http.HttpResponse;
 @Service
 public class EmailService {
 
-    @Value("${resend.api.key:}")
-    private String resendApiKey;
+    @Value("${brevo.api.key:}")
+    private String brevoApiKey;
+
+    @Value("${brevo.sender.email:aegismy.noreply@gmail.com}")
+    private String senderEmail;
 
     @Value("${app.base-url:http://localhost:8080}")
     private String baseUrl;
@@ -43,8 +46,8 @@ public class EmailService {
     }
 
     private boolean sendEmail(String toEmail, String subject, String body, String debugLink) {
-        if (resendApiKey == null || resendApiKey.isBlank()) {
-            printFallback(toEmail, subject, debugLink, "RESEND_API_KEY belum ditetapkan");
+        if (brevoApiKey == null || brevoApiKey.isBlank()) {
+            printFallback(toEmail, subject, debugLink, "BREVO_API_KEY belum ditetapkan");
             return false;
         }
 
@@ -54,17 +57,18 @@ public class EmailService {
 
             String jsonBody = """
                 {
-                  "from": "AegisMY <onboarding@resend.dev>",
-                  "to": ["%s"],
+                  "sender": { "name": "AegisMY", "email": "%s" },
+                  "to": [{ "email": "%s" }],
                   "subject": "%s",
-                  "html": "%s"
+                  "htmlContent": "%s"
                 }
-                """.formatted(escapeJson(toEmail), escapedSubject, escapedHtml);
+                """.formatted(escapeJson(senderEmail), escapeJson(toEmail), escapedSubject, escapedHtml);
 
             HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create("https://api.resend.com/emails"))
-                    .header("Authorization", "Bearer " + resendApiKey)
+                    .uri(URI.create("https://api.brevo.com/v3/smtp/email"))
+                    .header("api-key", brevoApiKey)
                     .header("Content-Type", "application/json")
+                    .header("Accept", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
                     .build();
 
@@ -73,7 +77,7 @@ public class EmailService {
             if (response.statusCode() >= 200 && response.statusCode() < 300) {
                 return true;
             } else {
-                printFallback(toEmail, subject, debugLink, "Resend API error (" + response.statusCode() + "): " + response.body());
+                printFallback(toEmail, subject, debugLink, "Brevo API error (" + response.statusCode() + "): " + response.body());
                 return false;
             }
         } catch (Exception e) {
