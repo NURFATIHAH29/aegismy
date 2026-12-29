@@ -1,5 +1,6 @@
 package com.aegismy.javaweb;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Controller;
@@ -20,15 +21,20 @@ import java.util.Optional;
 @Controller
 public class ScanController {
 
-    private static final String PYTHON_URL_API = "http://127.0.0.1:5000/analyze-url";
-    private static final String PYTHON_FILE_API = "http://127.0.0.1:5000/analyze-file";
     private static final long MAX_FILE_SIZE = 10L * 1024 * 1024; // 10 MB (FR-FIL-01)
 
+    private final String pythonUrlApi;
+    private final String pythonFileApi;
     private final RestClient restClient = RestClient.create();
     private final QrDecoderService qrDecoderService;
 
-    public ScanController(QrDecoderService qrDecoderService) {
+    public ScanController(
+            QrDecoderService qrDecoderService,
+            @Value("${ml.service.url:https://aegismy-1.onrender.com}") String mlServiceUrl) {
         this.qrDecoderService = qrDecoderService;
+        String baseUrl = mlServiceUrl.trim().replaceAll("/+$", "");
+        this.pythonUrlApi = baseUrl + "/analyze-url";
+        this.pythonFileApi = baseUrl + "/analyze-file";
     }
 
     @PostMapping("/scan-scam")
@@ -162,7 +168,7 @@ public class ScanController {
         try {
             @SuppressWarnings("unchecked")
             Map<String, Object> response = restClient.post()
-                    .uri(PYTHON_URL_API)
+                    .uri(pythonUrlApi)
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(Map.of("url", url.trim()))
                     .retrieve()
@@ -170,7 +176,7 @@ public class ScanController {
 
             model.addAttribute("urlResult", response);
         } catch (Exception e) {
-            model.addAttribute("urlError", "Tidak dapat sambung ke servis Python ML. Pastikan app.py sedang berjalan di port 5000.");
+            model.addAttribute("urlError", "Tidak dapat sambung ke servis Python ML (" + pythonUrlApi + ").");
         }
 
         return "index";
@@ -198,7 +204,7 @@ public class ScanController {
         try {
             @SuppressWarnings("unchecked")
             Map<String, Object> response = restClient.post()
-                    .uri(PYTHON_URL_API)
+                    .uri(pythonUrlApi)
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(Map.of("url", extractedUrl))
                     .retrieve()
@@ -206,7 +212,7 @@ public class ScanController {
 
             model.addAttribute("urlResult", response);
         } catch (Exception e) {
-            model.addAttribute("urlError", "URL berjaya diekstrak daripada QR, tetapi gagal sambung ke servis Python ML di port 5000.");
+            model.addAttribute("urlError", "URL berjaya diekstrak daripada QR, tetapi gagal sambung ke servis Python ML (" + pythonUrlApi + ").");
         }
 
         return "index";
@@ -242,7 +248,7 @@ public class ScanController {
 
             @SuppressWarnings("unchecked")
             Map<String, Object> response = restClient.post()
-                    .uri(PYTHON_FILE_API)
+                    .uri(pythonFileApi)
                     .contentType(MediaType.MULTIPART_FORM_DATA)
                     .body(body)
                     .retrieve()
@@ -250,7 +256,7 @@ public class ScanController {
 
             model.addAttribute("fileResult", response);
         } catch (Exception e) {
-            model.addAttribute("fileError", "Gagal menganalisis fail. Pastikan app.py sedang berjalan di port 5000.");
+            model.addAttribute("fileError", "Gagal menganalisis fail melalui servis Python ML (" + pythonFileApi + ").");
         }
 
         return "index";
