@@ -21,7 +21,7 @@ import java.util.Optional;
 @Controller
 public class ScanController {
 
-    private static final long MAX_FILE_SIZE = 10L * 1024 * 1024; // 10 MB (FR-FIL-01)
+    private static final long MAX_FILE_SIZE = 30L * 1024 * 1024; // 30 MB (FR-FIL-01)
 
     private final String pythonUrlApi;
     private final String pythonFileApi;
@@ -228,7 +228,7 @@ public class ScanController {
         }
 
         if (file.getSize() > MAX_FILE_SIZE) {
-            model.addAttribute("fileError", "Saiz fail melebihi had maksimum 10 MB.");
+            model.addAttribute("fileError", "Saiz fail melebihi had maksimum 30 MB.");
             return "index";
         }
 
@@ -265,7 +265,7 @@ public class ScanController {
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public String handleMaxSizeException(MaxUploadSizeExceededException exc, Model model) {
         model.addAttribute("activeTab", "file");
-        model.addAttribute("fileError", "Saiz fail melebihi had maksimum 10 MB. Sila pilih fail yang lebih kecil.");
+        model.addAttribute("fileError", "Saiz fail melebihi had maksimum 30 MB. Sila pilih fail yang lebih kecil.");
         return "index";
     }
 }

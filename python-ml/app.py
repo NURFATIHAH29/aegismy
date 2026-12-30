@@ -13,6 +13,9 @@ from flask import Flask, request, jsonify
 
 app = Flask(__name__)
 
+MAX_FILE_SIZE = 30 * 1024 * 1024  # 30 MB (FR-FIL-01)
+app.config["MAX_CONTENT_LENGTH"] = MAX_FILE_SIZE
+
 bundle = joblib.load("url_model.pkl")
 model = bundle["model"]
 feature_cols = bundle["features"]
@@ -252,8 +255,6 @@ def analyze_url():
     })
 
 
-MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB (FR-FIL-01)
-
 DANGEROUS_EXTENSIONS = (".exe", ".apk", ".bat", ".cmd", ".ps1", ".vbs", ".js", ".jar", ".scr", ".msi", ".com")
 ARCHIVE_EXTENSIONS = (".zip", ".rar", ".7z", ".tar", ".gz")
 DOCUMENT_MACRO_EXTENSIONS = (".docm", ".xlsm", ".pptm")
@@ -283,6 +284,10 @@ def detect_magic_type(data: bytes) -> str:
             return label
     return "Unknown / Plain Text / Binary"
 
+@app.errorhandler(413)
+def file_too_large(e):
+    return jsonify({"error": "Saiz fail melebihi had maksimum 30 MB."}), 413
+
 @app.route("/analyze-file", methods=["POST"])
 def analyze_file():
     if "file" not in request.files:
@@ -298,7 +303,7 @@ def analyze_file():
     if size_bytes == 0:
         return jsonify({"error": "Fail kosong (0 bytes) tidak boleh dianalisis."}), 400
     if size_bytes > MAX_FILE_SIZE:
-        return jsonify({"error": "Saiz fail melebihi had maksimum 10 MB."}), 400
+        return jsonify({"error": "Saiz fail melebihi had maksimum 30 MB."}), 400
 
     lower_name = filename.lower()
     sha256_hash = hashlib.sha256(raw_bytes).hexdigest()
